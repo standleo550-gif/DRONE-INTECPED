@@ -1,11 +1,9 @@
-# This is a basic workflow to help you get started with Actions
-
 name: Build DRONE INTERCEPT APK
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
+    push:
+      branches: [main]
 
 jobs:
   build:
@@ -23,7 +21,6 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
-  
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -31,11 +28,11 @@ jobs:
           gradle-version: '8.7'
 
       - name: Build APK
-        run: gradle -p android-build assembleDebug
+        run: gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: DRONE-INTERCEPT-APK
-          path: android-build/app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
