@@ -29,14 +29,16 @@ jobs:
 
       - name: Build APK
         run: |
+          unzip -o DRONE-INTERCEPT-Android-Project.zip -d extracted
+
           echo "=== Файли в репозиторії ==="
           find . -maxdepth 4 -not -path '*/.*'
-          
-          PROJECT_DIR=$(find . -name "settings.gradle*" -printf "%h\n" | head -n 1)
+
+          PROJECT_DIR=$(find ./extracted -name "settings.gradle*" -printf "%h\n" | head -n 1)
           if [ -z "$PROJECT_DIR" ]; then
-            PROJECT_DIR=$(find . -name "build.gradle*" -printf "%h\n" | sort | head -n 1)
+            PROJECT_DIR=$(find ./extracted -name "build.gradle*" -printf "%h\n" | sort | head -n 1)
           fi
-          
+
           echo "Знайдено проєкт у: $PROJECT_DIR"
           gradle -p "$PROJECT_DIR" assembleDebug
 
