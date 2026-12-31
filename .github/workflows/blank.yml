@@ -1,0 +1,50 @@
+name: Build DRONE INTERCEPT APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build APK
+        run: |
+          unzip -o DRONE-INTERCEPT-Android-Project.zip -d extracted
+
+          echo "=== Файли в репозиторії ==="
+          find . -maxdepth 4 -not -path '*/.*'
+
+          PROJECT_DIR=$(find ./extracted -name "settings.gradle*" -printf "%h\n" | head -n 1)
+          if [ -z "$PROJECT_DIR" ]; then
+            PROJECT_DIR=$(find ./extracted -name "build.gradle*" -printf "%h\n" | sort | head -n 1)
+          fi
+
+          echo "Знайдено проєкт у: $PROJECT_DIR"
+          gradle -p "$PROJECT_DIR" assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DRONE-INTERCEPT-APK
+          path: "**/build/outputs/apk/debug/*.apk"
+          if-no-files-found: error
